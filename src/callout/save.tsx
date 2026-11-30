@@ -5,6 +5,7 @@ import {
 	accentSlugToCSSVar,
 	clampHeadingLevel,
 	DEFAULT_ICON,
+	hasRichTextContent,
 	isValidIcon,
 } from './constants';
 import CalloutIcon from './icons';
@@ -42,16 +43,21 @@ export default function CalloutSave( { attributes }: CalloutSaveProps ) {
 		createElement(
 			'div',
 			{ className: 'wpbs-callout__content' },
-			createElement( RichText.Content, {
-				tagName: `h${ headingLevel }`,
-				className: 'wpbs-callout__heading',
-				value: heading,
-			} ),
-			createElement( RichText.Content, {
-				tagName: 'p',
-				className: 'wpbs-callout__body',
-				value: body,
-			} )
+			// Empty fields are left out of the saved markup: an empty <hN>
+			// is announced by screen readers as a blank heading and shows
+			// up in the document outline, and an empty <p> adds a stray gap.
+			hasRichTextContent( heading ) &&
+				createElement( RichText.Content, {
+					tagName: `h${ headingLevel }`,
+					className: 'wpbs-callout__heading',
+					value: heading,
+				} ),
+			hasRichTextContent( body ) &&
+				createElement( RichText.Content, {
+					tagName: 'p',
+					className: 'wpbs-callout__body',
+					value: body,
+				} )
 		)
 	);
 }
