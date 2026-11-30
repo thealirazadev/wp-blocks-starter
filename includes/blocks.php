@@ -182,7 +182,11 @@ function wpbs_register_blocks_from( $build_dir ) {
 			continue;
 		}
 
-		wpbs_register_block( $block_dir );
+		$block_type = wpbs_register_block( $block_dir );
+
+		if ( null !== $block_type && function_exists( 'wpbs_set_block_script_translations' ) ) {
+			wpbs_set_block_script_translations( $block_type );
+		}
 	}
 }
 
