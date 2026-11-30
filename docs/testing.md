@@ -22,7 +22,9 @@ Rule: `npm run build` plus the lint and unit test commands must all pass before 
 ### Unit tests (Jest via wp-scripts)
 
 - `npm run test:unit` — `wp-scripts test-unit-js` runs Jest. Cover pure logic only: the icon-name validation, heading-level clamping (2 to 4), and the accent-slug-to-CSS-variable mapping. Do not unit test WordPress internals or the editor DOM here.
-- Test files live next to the code as `*.test.ts`: `src/callout/constants.test.ts` covers the three helpers and `src/callout/block.test.ts` checks the manifest identity (`apiVersion`, name, text domain).
+- Test files live next to the code as `*.test.ts`: `src/callout/constants.test.ts` covers the helpers, `src/callout/block.test.ts` checks the manifest identity (`apiVersion`, name, text domain), and `src/callout/save.test.ts` registers the block with `@wordpress/blocks` and checks the saved markup: empty fields are omitted, saved content parses back as valid, and markup saved by 1.0.0 is upgraded through the `deprecated` entries without a validation error.
+- `save.test.ts` stands in for `@wordpress/block-editor` with a small mock (`useBlockProps.save` is the real `@wordpress/blocks` implementation, `RichText.Content` prints the stored HTML), because the real package pulls in ESM-only dependencies that Jest cannot load untransformed.
+- Whenever `save.tsx` output changes, add an entry to `src/callout/deprecated.ts` that freezes the previous output, and add a fixture of the previous markup to `save.test.ts` proving it still parses as valid.
 
 ### End-to-end tests (not included)
 
@@ -39,7 +41,7 @@ Checklist:
 - Change the icon, pick an accent from the palette, clear it, and switch the heading between H2, H3 and H4: the editor and front end update and persist, and a cleared accent falls back to the neutral default.
 - Switch between Default, Bordered and Filled: each looks distinct and persists across reload. Run a contrast check on Filled body text (at least 4.5:1).
 - Tab through the inspector and toolbar controls: each has a visible focus ring. Front-end markup has a real heading tag, a `<p>` body and `aria-hidden="true"` on the icon.
-- Edge cases: an empty heading and body save without a crash and with valid markup; a very long heading and multi-paragraph body wrap without horizontal overflow; double-clicking Update creates no duplicate blocks; the published page renders without network access.
+- Edge cases: an empty heading and body save without a crash and with valid markup, and the front end has no empty heading or paragraph element; a post saved with plugin 1.0.0 that has an empty heading opens without a block-validation warning; a very long heading and multi-paragraph body wrap without horizontal overflow; double-clicking Update creates no duplicate blocks; the published page renders without network access.
 - No browser console errors and no PHP notices in the wp-env log.
 
 ## Exact commands
