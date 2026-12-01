@@ -18,6 +18,8 @@ declare module '@wordpress/block-editor' {
 		placeholder?: string;
 		tagName?: string;
 		value?: string;
+		/** Called instead of inserting a line break when Enter is pressed at the end. */
+		__unstableOnSplitAtEnd?: () => void;
 	}
 
 	export interface RichTextContentProps {
@@ -50,7 +52,9 @@ declare module '@wordpress/block-editor' {
 		disableCustomColors?: boolean;
 		title: string;
 	} >;
-	export const RichText: import('react').ComponentType< RichTextProps > & {
+	export const RichText: import('react').ComponentType<
+		RichTextProps & import('react').RefAttributes< HTMLElement >
+	> & {
 		Content: import('react').ComponentType< RichTextContentProps >;
 	};
 
