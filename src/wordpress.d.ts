@@ -41,7 +41,7 @@ declare module '@wordpress/block-editor' {
 	export const PanelColorSettings: import('react').ComponentType< {
 		colorSettings: Array< {
 			label: string;
-			onChange: ( value: string | undefined ) => void;
+			onChange: ( value: string | undefined, index?: number ) => void;
 			value?: string;
 			colors?: ThemeColor[];
 			disableCustomColors?: boolean;

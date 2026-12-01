@@ -22,7 +22,7 @@ The page title already owns `h1`, and a shallow, bounded range keeps document ou
 
 ## 6. The accent color is stored as a theme preset slug
 
-The inspector's `PanelColorSettings` offers only the active theme's `color.palette` (custom colors disabled, clearable), and the chosen color is stored as its slug, not a hex value. The block sets `--wpbs-callout-accent` to the preset's CSS custom property, and `_callout.scss` resolves it with a fallback to `--wp--preset--color--contrast` and then `currentColor`, so an empty accent still looks intentional and the block follows whatever palette the active theme defines. A stored hex would break as soon as the theme changed.
+The inspector's `PanelColorSettings` offers only the active theme's `color.palette` (custom colors disabled, clearable), and the chosen color is stored as its slug, not a hex value. The slug is stored in the kebab-cased form WordPress uses for the preset's CSS custom property (`palette1` becomes `palette-1`, `primaryDark` becomes `primary-dark`, matching `_wp_to_kebab_case()`), because the raw slug would name a variable that does not exist and the accent would silently fall back. `src/callout/palette.ts` holds that conversion, and resolves the picked swatch by its index when the picker reports one, so two presets with the same color value are told apart. The block sets `--wpbs-callout-accent` to the preset's CSS custom property, and `_callout.scss` resolves it with a fallback to `--wp--preset--color--contrast` and then `currentColor`, so an empty accent still looks intentional and the block follows whatever palette the active theme defines. A stored hex would break as soon as the theme changed.
 
 ## 7. Style variations are declared in the manifest and kept contrast-safe
 
