@@ -12,6 +12,8 @@ declare module '@wordpress/block-editor' {
 	export interface RichTextProps {
 		allowedFormats?: string[];
 		className?: string;
+		/** Block attribute key the field edits; ties the caret selection to it. */
+		identifier?: string;
 		onChange?: ( value: string ) => void;
 		placeholder?: string;
 		tagName?: string;
