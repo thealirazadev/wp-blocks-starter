@@ -21,6 +21,7 @@ The heading tag is `h2`, `h3`, or `h4` depending on `headingLevel`. Saved markup
 - Heading: `RichText` with `tagName={ 'h' + headingLevel }`, `placeholder={ __( 'Callout heading…', 'wp-blocks-starter' ) }`, allowed inline formats limited to bold/italic/link.
 - Body: `RichText` with `tagName="p"`, `placeholder={ __( 'Add supporting text…', 'wp-blocks-starter' ) }`, standard inline formats.
 - Both use `useBlockProps` on the root so the selected/hover chrome and alignment behave like core blocks.
+- Keyboard: Enter at the end of the heading moves the caret to the start of the body instead of adding a line break to the heading, so authors can type straight through. Shift+Enter still inserts a line break in either field, and Enter inside the body keeps adding line breaks.
 
 ### Block toolbar (`BlockControls`)
 
