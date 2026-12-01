@@ -73,6 +73,7 @@ export default function CalloutEdit( {
 			'div',
 			{ className: 'wpbs-callout__content' },
 			createElement( RichText, {
+				identifier: 'heading',
 				tagName: `h${ headingLevel }`,
 				className: 'wpbs-callout__heading',
 				value: heading,
@@ -82,6 +83,7 @@ export default function CalloutEdit( {
 				allowedFormats: [ 'core/bold', 'core/italic', 'core/link' ],
 			} ),
 			createElement( RichText, {
+				identifier: 'body',
 				tagName: 'p',
 				className: 'wpbs-callout__body',
 				value: body,
