@@ -57,3 +57,23 @@ export function accentSlugToCSSVar( slug: string ): string | undefined {
 
 	return `var(--wp--preset--color--${ slug })`;
 }
+
+/**
+ * Whether a RichText value has visible content worth saving. Empty and
+ * whitespace-only values (including non-breaking spaces left behind after
+ * deleting text) count as empty, so `save` can omit the element instead of
+ * emitting an empty heading or paragraph. Non-string values (a RichTextData
+ * instance, if the attribute type ever changes to `rich-text`) are checked
+ * through their HTML string form.
+ *
+ * @param value RichText value, normally an HTML string.
+ */
+export function hasRichTextContent( value: unknown ): boolean {
+	if ( value === null || value === undefined ) {
+		return false;
+	}
+
+	const html = typeof value === 'string' ? value : String( value );
+
+	return html.replace( /&nbsp;|\u00a0/g, '' ).trim() !== '';
+}

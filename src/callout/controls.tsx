@@ -8,13 +8,9 @@ import { createElement } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 
 import { ICON_OPTIONS } from './constants';
+import { findAccentEntry, resolveAccentSlug } from './palette';
+import type { PaletteColor } from './palette';
 import type { CalloutAttributes } from './types';
-
-interface ColorPaletteEntry {
-	name: string;
-	slug: string;
-	color: string;
-}
 
 interface CalloutInspectorProps {
 	attributes: CalloutAttributes;
@@ -29,18 +25,20 @@ export default function CalloutInspector( {
 	// Only the active theme's color presets are offered, so the stored value
 	// stays a portable slug rather than a hardcoded hex (see docs/design.md).
 	const [ palette ] = useSettings( 'color.palette' ) as [
-		ColorPaletteEntry[] | undefined,
+		PaletteColor[] | undefined,
 	];
 	const paletteColors = palette ?? [];
-	const currentEntry = paletteColors.find(
-		( entry ) => entry.slug === accentColor
-	);
+	const currentEntry = findAccentEntry( paletteColors, accentColor );
 
-	const handleAccentChange = ( value?: string ) => {
-		const matched = paletteColors.find(
-			( entry ) => entry.color === value
-		);
-		setAttributes( { accentColor: matched ? matched.slug : '' } );
+	const handleAccentChange = ( value?: string, index?: number ) => {
+		setAttributes( {
+			accentColor: resolveAccentSlug(
+				paletteColors,
+				value,
+				index,
+				accentColor
+			),
+		} );
 	};
 
 	return createElement(

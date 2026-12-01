@@ -1,6 +1,9 @@
 declare const describe: typeof import('@jest/globals').describe;
 declare const expect: typeof import('@jest/globals').expect;
 declare const it: typeof import('@jest/globals').it;
+declare const jest: typeof import('@jest/globals').jest;
+declare const beforeAll: typeof import('@jest/globals').beforeAll;
+declare const afterAll: typeof import('@jest/globals').afterAll;
 
 declare module '@wordpress/block-editor' {
 	export interface ThemeColor {
@@ -42,7 +45,7 @@ declare module '@wordpress/block-editor' {
 	export const PanelColorSettings: import('react').ComponentType< {
 		colorSettings: Array< {
 			label: string;
-			onChange: ( value: string | undefined ) => void;
+			onChange: ( value: string | undefined, index?: number ) => void;
 			value?: string;
 			colors?: ThemeColor[];
 			disableCustomColors?: boolean;
@@ -72,8 +75,35 @@ declare module '@wordpress/block-editor' {
 }
 
 declare module '@wordpress/blocks' {
+	export interface BlockInstance {
+		name: string;
+		isValid: boolean;
+		attributes: Record< string, unknown >;
+		innerBlocks: BlockInstance[];
+	}
+
 	export function registerBlockType(
 		name: string,
 		settings: Record< string, unknown >
 	): unknown;
+	export function unregisterBlockType( name: string ): unknown;
+	export function getBlockDefaultClassName( blockName: string ): string;
+	export function createBlock(
+		name: string,
+		attributes?: Record< string, unknown >
+	): BlockInstance;
+	export function parse( content: string ): BlockInstance[];
+	export function serialize(
+		blocks: BlockInstance | BlockInstance[]
+	): string;
+}
+
+declare module '@wordpress/hooks' {
+	export function addFilter(
+		hookName: string,
+		namespace: string,
+		callback: ( ...args: any[] ) => unknown,
+		priority?: number
+	): void;
+	export function removeFilter( hookName: string, namespace: string ): number;
 }

@@ -4,7 +4,7 @@
 
 WP Blocks Starter is a single WordPress plugin. There is no server backend of our own, no database, and no external services. The plugin does two things:
 
-1. On the PHP side, it registers block types with WordPress by pointing `register_block_type` at compiled `block.json` manifests under `build/`. WordPress reads each manifest and enqueues the referenced editor script, editor style, and front-end style.
+1. On the PHP side, it registers block types with WordPress by pointing `register_block_type` at the compiled block directories under `build/`. After a production build their metadata comes from `build/blocks-manifest.php` (registered as a block metadata collection on WordPress 6.7+); otherwise WordPress reads each `block.json`. Either way it enqueues the referenced editor script, editor style, and front-end style, and the plugin points those scripts at its bundled `languages/` translations.
 2. On the JavaScript side, the editor bundle registers the block's edit/save behavior with `registerBlockType`, and the browser renders the editing UI inside Gutenberg.
 
 Two runtime paths exist:
@@ -27,6 +27,7 @@ The shipped Callout block is static (attributes serialize into post content, out
 - `@wordpress/scripts` (wp-scripts) wraps webpack. It auto-detects every `block.json` under `src/` and produces a matching folder under `build/`.
 - TypeScript and TSX compile through wp-scripts' Babel + ts-loader config; `tsconfig.json` provides type checking during lint/test but wp-scripts handles the transpile.
 - SCSS files compile to CSS. `editor.scss` becomes editor-only CSS; `style.scss` becomes CSS loaded in both editor and front end.
+- After webpack finishes, `npm run build` runs `wp-scripts build-blocks-manifest`, which collects every compiled `block.json` into `build/blocks-manifest.php` (a PHP array keyed by block directory name). `npm start` does not write it and its first compile cleans `build/`, so in watch mode PHP always reads the live `block.json` files.
 - The DependencyExtractionWebpackPlugin (built into wp-scripts) turns `@wordpress/*` imports into runtime `wp.*` globals and writes `index.asset.php` listing script dependencies and a version hash. The PHP bootstrap relies on this file (via `register_block_type` reading `block.json`) so scripts enqueue with correct dependencies and cache-busting.
 
 ## Proposed folder / file tree
@@ -36,8 +37,8 @@ wp-blocks-starter/
   wp-blocks-starter.php          Plugin header, constants (WPBS_VERSION, WPBS_PLUGIN_DIR, WPBS_PLUGIN_URL), bootstrap require
   uninstall.php                  No-op cleanup (no stored options); documents the hook location
   includes/
-    blocks.php                   wpbs_register_blocks(): register_block_type for each block in build/
-    i18n.php                     wpbs_load_textdomain(): load_plugin_textdomain for 'wp-blocks-starter'
+    blocks.php                   wpbs_register_blocks(): register each block in build/, from blocks-manifest.php when present
+    i18n.php                     wpbs_load_textdomain() and wpbs_set_block_script_translations() for 'wp-blocks-starter'
   src/
     callout/
       block.json                 apiVersion 3 manifest: name, attributes, supports, styles, file refs
@@ -52,7 +53,8 @@ wp-blocks-starter/
       style.scss                 Shared editor + front-end styles, including the 3 style variations
       _callout.scss              Shared SCSS partial (base callout layout, tokens)
       render.php                 Commented dynamic-render stub (unused by the shipped block)
-  build/                         wp-scripts output (gitignored)
+  build/                         wp-scripts output (gitignored), including blocks-manifest.php after `npm run build`
+  tests/php/                     Framework-free PHP tests with WordPress function doubles (`npm run test:php`)
   languages/
     wp-blocks-starter.pot        Translation template
   docs/
@@ -102,7 +104,7 @@ Relationship: one post/page contains zero or more Callout blocks in its content;
 
 - Editing state: the block editor data store (`core/block-editor`) owns the attributes while editing. The `edit` component reads `attributes` and calls `setAttributes`. We add no custom Redux store or React context.
 - Persisted state: post content (the post's `post_content` in `wp_posts`), written by Gutenberg on save. This is WordPress's own storage, not ours.
-- Build state: `build/` (generated, gitignored). `index.asset.php` carries the dependency + version hash used at enqueue time.
+- Build state: `build/` (generated, gitignored). `index.asset.php` carries the dependency + version hash used at enqueue time, and `blocks-manifest.php` carries every block's metadata for registration.
 
 ## External dependencies and required env vars
 

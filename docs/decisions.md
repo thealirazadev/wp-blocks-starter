@@ -2,7 +2,7 @@
 
 ## 1. Blocks are registered from their compiled `block.json`
 
-`src/callout/block.json` is the single source of the block's identity, attributes, assets, supports and style variations. The PHP side does not list blocks: `wpbs_register_blocks()` globs `build/*/block.json` and calls `register_block_type()` on each directory, so adding a block means adding a folder under `src/`, not editing PHP. In the editor, `index.ts` spreads the same manifest into `registerBlockType()` and adds only `edit` and `save`. Registration failures (missing `build/`, no manifests, a `WP_Error`, a thrown exception) are logged through the debug-only `wpbs_log()` and produce a single admin notice telling an administrator to run `npm run build`, instead of a fatal error or a silently missing block.
+`src/callout/block.json` is the single source of the block's identity, attributes, assets, supports and style variations. The PHP side does not list blocks. `npm run build` runs `wp-scripts build-blocks-manifest` after the webpack build, which writes every compiled `block.json` into one PHP array, `build/blocks-manifest.php`. On WordPress 6.7+ `wpbs_register_blocks()` registers that file with `wp_register_block_metadata_collection()` and then calls `register_block_type()` for each directory it lists, so WordPress takes block metadata from one opcache-friendly array instead of reading and JSON-decoding every `block.json` on every request. Without the manifest (`npm start` cleans `build/`, so watch mode never has one) or on WordPress 6.6, it globs `build/*/block.json` as before. Manifest keys must be plain directory names, so a hand-edited manifest cannot point registration outside `build/`. Either way, adding a block means adding a folder under `src/`, not editing PHP. In the editor, `index.ts` spreads the same manifest into `registerBlockType()` and adds only `edit` and `save`. Registration failures (missing `build/`, no manifests, an invalid or missing manifest entry, a `WP_Error`, a thrown exception) are logged through the debug-only `wpbs_log()` and produce a single admin notice telling an administrator to run `npm run build`, instead of a fatal error or a silently missing block.
 
 ## 2. `apiVersion: 3`
 
@@ -22,7 +22,7 @@ The page title already owns `h1`, and a shallow, bounded range keeps document ou
 
 ## 6. The accent color is stored as a theme preset slug
 
-The inspector's `PanelColorSettings` offers only the active theme's `color.palette` (custom colors disabled, clearable), and the chosen color is stored as its slug, not a hex value. The block sets `--wpbs-callout-accent` to the preset's CSS custom property, and `_callout.scss` resolves it with a fallback to `--wp--preset--color--contrast` and then `currentColor`, so an empty accent still looks intentional and the block follows whatever palette the active theme defines. A stored hex would break as soon as the theme changed.
+The inspector's `PanelColorSettings` offers only the active theme's `color.palette` (custom colors disabled, clearable), and the chosen color is stored as its slug, not a hex value. The slug is stored in the kebab-cased form WordPress uses for the preset's CSS custom property (`palette1` becomes `palette-1`, `primaryDark` becomes `primary-dark`, matching `_wp_to_kebab_case()`), because the raw slug would name a variable that does not exist and the accent would silently fall back. `src/callout/palette.ts` holds that conversion, and resolves the picked swatch by its index when the picker reports one, so two presets with the same color value are told apart. The block sets `--wpbs-callout-accent` to the preset's CSS custom property, and `_callout.scss` resolves it with a fallback to `--wp--preset--color--contrast` and then `currentColor`, so an empty accent still looks intentional and the block follows whatever palette the active theme defines. A stored hex would break as soon as the theme changed.
 
 ## 7. Style variations are declared in the manifest and kept contrast-safe
 
@@ -43,6 +43,8 @@ The editor code is TypeScript because the block attribute contract is easy to ge
 ## 11. Translations are extracted from the compiled bundle
 
 Every editor string is wrapped in `__( ..., 'wp-blocks-starter' )`, and `block.json` metadata (title, description, keywords, style labels) is extracted by WordPress tooling directly from the manifest. WP-CLI's JavaScript extractor cannot parse TypeScript, so `languages/wp-blocks-starter.pot` is built by running `wp i18n make-pot` over the plugin root for PHP and `block.json` strings, then over `build/` with `--skip-php --skip-block-json` for the compiled script strings, and merging the two.
+
+Core sets script translations for `block.json` scripts without a path, so it only looks for JSON translation files in `wp-content/languages/plugins`. After each block registers, `wpbs_set_block_script_translations()` calls `wp_set_script_translations()` again for the block's editor, shared and view script handles with this plugin's `languages/` directory, so JSON files generated with `wp i18n make-json languages --no-purge` and shipped with the plugin translate the editor UI the same way `load_plugin_textdomain()` translates the PHP strings. The global languages directory stays the fallback.
 
 ## 12. PHP tooling is optional, and the plugin stores nothing
 

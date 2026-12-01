@@ -43,7 +43,7 @@ composer install   # optional: PHP autoloading and PHPCS tooling
 
 ```bash
 npm start           # wp-scripts start: watch mode, rebuilds src/ into build/ on change
-npm run build       # wp-scripts build: production bundle written to build/
+npm run build       # wp-scripts build + build-blocks-manifest: production bundle and build/blocks-manifest.php
 npm run env:start   # start the local WordPress site (http://localhost:8888)
 npm run env:stop    # stop the local WordPress site
 ```
@@ -57,6 +57,7 @@ npm run lint:js     # ESLint over src/
 npm run lint:css    # stylelint over src/ SCSS
 npm run lint:php    # PHPCS over PHP files (requires composer install)
 npm run test:unit   # Jest unit tests (wp-scripts test-unit-js)
+npm run test:php    # PHP tests for block registration and translations (plain PHP 8.0+, no Composer needed)
 ```
 
 There are no end-to-end tests yet; the editing round-trip is covered by the manual QA checklist in
