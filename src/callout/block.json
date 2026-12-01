@@ -14,16 +14,19 @@
 			"type": "string",
 			"source": "html",
 			"selector": ".wpbs-callout__heading",
-			"default": ""
+			"default": "",
+			"role": "content"
 		},
 		"body": {
 			"type": "string",
 			"source": "html",
 			"selector": ".wpbs-callout__body",
-			"default": ""
+			"default": "",
+			"role": "content"
 		},
 		"icon": {
 			"type": "string",
+			"enum": [ "info", "success", "warning", "tip" ],
 			"default": "info"
 		},
 		"accentColor": {
@@ -32,6 +35,7 @@
 		},
 		"headingLevel": {
 			"type": "number",
+			"enum": [ 2, 3, 4 ],
 			"default": 2
 		}
 	},
