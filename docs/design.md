@@ -12,7 +12,7 @@ This document specifies the editor experience and the rendered output for the `w
     <p class="wpbs-callout__body">             body text (RichText)
 ```
 
-The heading tag is `h2`, `h3`, or `h4` depending on `headingLevel`. The accent (left border and icon color) is driven by the `accentColor` preset slug; when empty, it falls back to a theme-derived default.
+The heading tag is `h2`, `h3`, or `h4` depending on `headingLevel`. Saved markup leaves out the heading element when the heading is empty (or only whitespace) and the body paragraph when the body is empty, so the published page never carries a blank heading; the icon and `.wpbs-callout__content` wrapper are always present. The editor keeps both fields on the canvas so they can still be filled in. The accent (left border and icon color) is driven by the `accentColor` preset slug; when empty, it falls back to a theme-derived default.
 
 ## Editor controls
 
@@ -58,7 +58,7 @@ Rationale: a starter must look correct in any well-built theme without edits. Bi
 
 ## Component states
 
-- Empty (just inserted): both RichText fields show placeholder text; the default icon (Info) and default style render; no accent border color beyond the neutral fallback until a color is chosen. The block is still selectable and visually coherent.
+- Empty (just inserted): both RichText fields show placeholder text; the default icon (Info) and default style render; no accent border color beyond the neutral fallback until a color is chosen. The block is still selectable and visually coherent. If it is saved empty, the front end gets only the icon and an empty content wrapper, with no empty `<h2>` or `<p>`.
 - Filled: heading and body show authored content.
 - Selected: standard block selection outline from `useBlockProps`; inspector panel available.
 - Focused control: every inspector/toolbar control shows the WordPress focus ring (do not suppress `outline`).
@@ -67,7 +67,7 @@ Rationale: a starter must look correct in any well-built theme without edits. Bi
 
 ## Accessibility of the rendered block
 
-- Semantic markup: the heading is a real `h2`/`h3`/`h4`, the body is a `<p>`. The container is a `<div>`; do not use a heading or list where a div belongs.
+- Semantic markup: the heading is a real `h2`/`h3`/`h4`, the body is a `<p>`. An empty heading is not saved at all: a blank heading element is announced by screen readers as an empty heading and appears in heading navigation and the document outline. The container is a `<div>`; do not use a heading or list where a div belongs.
 - Heading levels: authors choose h2 to h4 so the callout fits the surrounding document outline. We deliberately do not allow h1 (reserved for the page/post title) or skipping below h4. Document this constraint in the control's help text.
 - Decorative icon: the icon is presentational and carries `aria-hidden="true"`; it must not be the only means of conveying meaning. Meaning comes from the heading/body text, not the icon alone.
 - Contrast: default palette combinations for each style variation must meet WCAG AA (4.5:1 for body text, 3:1 for large heading text and for the border/icon against the background). The Filled variation's tinted background must be verified against the body text token with a contrast tool on the active theme.

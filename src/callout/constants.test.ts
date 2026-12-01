@@ -1,6 +1,7 @@
 import {
 	accentSlugToCSSVar,
 	clampHeadingLevel,
+	hasRichTextContent,
 	isValidIcon,
 } from './constants';
 
@@ -44,5 +45,29 @@ describe( 'accentSlugToCSSVar', () => {
 	it( 'returns undefined for an empty or invalid slug', () => {
 		expect( accentSlugToCSSVar( '' ) ).toBeUndefined();
 		expect( accentSlugToCSSVar( 'Not Valid!' ) ).toBeUndefined();
+	} );
+} );
+
+describe( 'hasRichTextContent', () => {
+	it( 'accepts text and inline markup', () => {
+		expect( hasRichTextContent( 'Hello' ) ).toBe( true );
+		expect( hasRichTextContent( '<strong>Hi</strong>' ) ).toBe( true );
+		expect( hasRichTextContent( '  padded  ' ) ).toBe( true );
+	} );
+
+	it( 'treats empty, whitespace and non-breaking spaces as empty', () => {
+		expect( hasRichTextContent( '' ) ).toBe( false );
+		expect( hasRichTextContent( '   ' ) ).toBe( false );
+		expect( hasRichTextContent( '&nbsp;' ) ).toBe( false );
+		expect( hasRichTextContent( '\u00a0 &nbsp; ' ) ).toBe( false );
+	} );
+
+	it( 'treats missing values as empty and stringifies rich-text objects', () => {
+		expect( hasRichTextContent( undefined ) ).toBe( false );
+		expect( hasRichTextContent( null ) ).toBe( false );
+		expect(
+			hasRichTextContent( { toString: () => '<em>rich</em>' } )
+		).toBe( true );
+		expect( hasRichTextContent( { toString: () => '' } ) ).toBe( false );
 	} );
 } );
