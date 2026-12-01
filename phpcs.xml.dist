@@ -13,6 +13,10 @@
 	<config name="minimum_wp_version" value="6.6"/>
 
 	<rule ref="WordPress"/>
+	<!-- The PHP test bootstrap keeps its WordPress class doubles in one file. -->
+	<rule ref="WordPress.Files.FileName.InvalidClassFileName">
+		<exclude-pattern>/tests/php/*</exclude-pattern>
+	</rule>
 	<rule ref="WordPress.WP.I18n">
 		<properties>
 			<property name="text_domain" type="array">
