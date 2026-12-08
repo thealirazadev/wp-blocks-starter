@@ -52,6 +52,23 @@ describe( 'Callout block metadata', () => {
 
 		expect( contentAttributes ).toEqual( [ 'heading', 'body' ] );
 	} );
+
+	it( 'gives the inserter a preview example built from valid attributes', () => {
+		const example = metadata.example.attributes as Record<
+			string,
+			unknown
+		>;
+
+		expect( Object.keys( example ) ).toEqual(
+			expect.arrayContaining( [ 'heading', 'body' ] )
+		);
+		Object.keys( example ).forEach( ( name ) =>
+			expect( metadata.attributes ).toHaveProperty( name )
+		);
+		expect( metadata.attributes.icon.enum ).toContain( example.icon );
+		expect( example.heading ).toEqual( expect.stringMatching( /\S/ ) );
+		expect( example.body ).toEqual( expect.stringMatching( /\S/ ) );
+	} );
 } );
 
 describe( 'Callout attribute parsing', () => {

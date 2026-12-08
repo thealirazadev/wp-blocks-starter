@@ -7,7 +7,7 @@ WP Blocks Starter is a WordPress plugin boilerplate for building modern Gutenber
 - Example `Callout` block with editable heading and body (RichText), selectable icon, theme-palette accent color, and adjustable heading level (h2 to h4).
 - Three registered block style variations: Default, Bordered, Filled.
 - `InspectorControls` sidebar panel and a block toolbar heading-level control.
-- `block.json` manifest with `apiVersion: 3`, declarative styles, and `supports` for spacing and color.
+- `block.json` manifest with `apiVersion: 3`, declarative styles, `supports` for spacing and color, and an `example` for the inserter preview.
 - Static save output with attributes stored in post content; a documented dynamic `render.php` pattern for blocks that need server rendering.
 - Colors, spacing, and typography sourced from `theme.json` preset tokens (CSS custom properties) rather than hardcoded values.
 - `@wordpress/scripts` build tooling, TypeScript, SCSS for editor and frontend styles, and `@wordpress/i18n` translation with a text domain.
