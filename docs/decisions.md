@@ -32,9 +32,9 @@ Default, Bordered and Filled are listed in `block.json` `styles` rather than reg
 
 Spacing uses `--wp--preset--spacing--*` with plain fallbacks, colors use preset custom properties, and fonts are inherited, so the block adapts to the theme instead of carrying its own design system. Class names follow BEM under the `wpbs-callout` root. The WordPress stylelint config only allows kebab-case, which rejects BEM `__` and `--`, so `.stylelintrc.json` overrides `selector-class-pattern` to allow `wpbs-` BEM classes and core `is-style-*` classes and nothing else.
 
-## 9. Icons are decorative inline SVGs
+## 9. Icons are decorative and drawn by CSS
 
-The four icons are single-path SVGs drawn with `fill: currentColor`, so they take the accent color from CSS, and each carries `aria-hidden="true"` and `focusable="false"` because the heading and body already convey the meaning. Focus styles are never overridden, so every control keeps the WordPress default focus ring.
+The four icons are single-path glyphs drawn by the stylesheet as a CSS mask over `currentColor`, so they take the accent color, on an empty `<span aria-hidden="true">` because the heading and body already convey the meaning. They used to be saved as inline SVG, but WordPress strips `<svg>` from post content saved by users without `unfiltered_html`, which removed the icon and broke block validation for authors and contributors. Saved markup therefore uses only tags the `post` kses allow list keeps, and the old SVG markup is handled by deprecations. Focus styles are never overridden, so every control keeps the WordPress default focus ring.
 
 ## 10. TypeScript with a small hand-written type shim
 

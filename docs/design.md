@@ -6,7 +6,7 @@ This document specifies the editor experience and the rendered output for the `w
 
 ```
 .wpbs-callout  (root; useBlockProps wrapper; also carries is-style-* and wpbs-callout--icon-{icon})
-  .wpbs-callout__icon      decorative icon, aria-hidden="true", inline SVG, currentColor-driven
+  .wpbs-callout__icon      decorative icon: empty <span aria-hidden="true">, glyph drawn by CSS mask in the accent color
   .wpbs-callout__content
     <h2|h3|h4 class="wpbs-callout__heading">   heading text (RichText)
     <p class="wpbs-callout__body">             body text (RichText)
@@ -31,7 +31,7 @@ The heading tag is `h2`, `h3`, or `h4` depending on `headingLevel`. Saved markup
 
 One `PanelBody title={ __( 'Callout settings', 'wp-blocks-starter' ) }` containing:
 
-- Icon: `SelectControl` (or `ToggleGroupControl`) labeled "Icon", options Info / Success / Warning / Tip mapping to `icon` values `info` / `success` / `warning` / `tip`. Changing it swaps the SVG and the `wpbs-callout--icon-{icon}` modifier class.
+- Icon: `SelectControl` (or `ToggleGroupControl`) labeled "Icon", options Info / Success / Warning / Tip mapping to `icon` values `info` / `success` / `warning` / `tip`. Changing it swaps the `wpbs-callout--icon-{icon}` modifier class, which picks the glyph in CSS.
 - Accent color: color selection sourced from the theme palette. Use `PanelColorSettings` or the color panel via `useSettings( 'color.palette' )` so only theme presets are offered. Store the chosen preset slug in `accentColor` (not a raw hex), so the output stays theme-token-driven. A "clear" action resets to `""` (theme default).
 - Heading level (if not shown only in the toolbar): a `ToggleGroupControl` H2/H3/H4 kept in sync with the toolbar control.
 
@@ -77,4 +77,6 @@ Rationale: a starter must look correct in any well-built theme without edits. Bi
 
 ## Icons
 
-Four inline SVG icons (`info`, `success`, `warning`, `tip`) live in `icons.tsx` as React elements sized via `currentColor` so they inherit the accent color. They are simple, single-path glyphs (no external icon font, no Dashicons dependency on the front end). Each SVG sets `focusable="false"` and `aria-hidden="true"` on itself; the wrapper does not need to.
+Four icons (`info`, `success`, `warning`, `tip`) are simple single-path glyphs kept in the `$wpbs-callout-icons` map in `_callout.scss` (no external icon font, no Dashicons dependency on the front end). The editor and the saved markup render only an empty `<span class="wpbs-callout__icon" aria-hidden="true">`; the stylesheet draws the glyph picked by the root's `wpbs-callout--icon-{icon}` class as a CSS mask filled with `currentColor`, so it takes the accent color. In forced colors mode the glyph is painted in `CanvasText`.
+
+The icon is not saved as inline SVG because WordPress removes `<svg>` and `<path>` from post content saved by users without the `unfiltered_html` capability (authors, contributors, and everyone except super admins on multisite). With an inline SVG the icon disappeared for those users and the block failed validation on reload. A `<span>` with a class and `aria-hidden` passes that filter unchanged. Posts saved with the old SVG markup, including ones whose SVG was already removed by that filter, still validate through `deprecated.ts` and are saved with the new markup the next time they are edited.

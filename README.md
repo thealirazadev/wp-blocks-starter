@@ -80,6 +80,15 @@ wp-blocks-starter/
 
 See `docs/architecture.md` for the full tree and rationale, and `docs/decisions.md` for the design decisions behind the block and the tooling.
 
+## Upgrade notes
+
+### Callout icon drawn by CSS instead of inline SVG
+
+The callout no longer saves its icon as an inline `<svg>` in post content. WordPress strips SVG from content saved by users without the `unfiltered_html` capability (authors, contributors, and everyone except super admins on multisite), so for them the icon disappeared and the block could show as invalid after a reload. The saved markup now holds an empty `<span class="wpbs-callout__icon" aria-hidden="true">`, and the stylesheet draws the glyph for the `wpbs-callout--icon-{icon}` class as a CSS mask in the accent color.
+
+- Existing posts keep working: block deprecations accept the old SVG markup, and also old markup whose SVG was already stripped, without a validation warning. A post switches to the new markup the next time it is saved in the editor. Until then, posts with the SVG still show the icon, and posts whose SVG was already stripped show no icon on the front end; opening and updating such a post brings the icon back.
+- If your theme styled the icon as an SVG (for example with `fill`), set `color` or `background-color` on `.wpbs-callout__icon` instead. Its size is still set with `width` and `height`.
+
 ## License
 
 License: MIT

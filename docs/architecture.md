@@ -46,7 +46,7 @@ wp-blocks-starter/
       edit.tsx                   Editor component: useBlockProps, RichText, InspectorControls, toolbar
       save.tsx                   Static save: useBlockProps.save, RichText.Content
       controls.tsx               Inspector panel (icon select, theme-palette accent color)
-      icons.tsx                  Icon map (info/success/warning/tip) as inline SVG React elements
+      icons.tsx                  Empty icon placeholder; the glyph per icon is drawn in _callout.scss
       types.ts                   CalloutAttributes interface, IconName and HeadingLevel unions
       constants.ts               ICON_OPTIONS, HEADING_LEVELS, icon/heading-level guards, accent CSS variable, empty-field check
       palette.ts                 Theme palette helpers: preset slug kebab-casing, accent lookup and selection
@@ -54,7 +54,7 @@ wp-blocks-starter/
       deprecated.ts              Frozen save output of earlier versions, so old posts still validate
       editor.scss                Editor-only styles (import shared partial)
       style.scss                 Shared editor + front-end styles, including the 3 style variations
-      _callout.scss              Shared SCSS partial (base callout layout, tokens)
+      _callout.scss              Shared SCSS partial (base callout layout, tokens, icon glyphs as CSS masks)
       render.php                 Commented dynamic-render stub (unused by the shipped block)
   build/                         wp-scripts output (gitignored), including blocks-manifest.php after `npm run build`
   tests/php/                     Framework-free PHP tests with WordPress function doubles (`npm run test:php`)
