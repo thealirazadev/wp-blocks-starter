@@ -20,23 +20,23 @@ WP Blocks Starter is a WordPress plugin boilerplate for building modern Gutenber
 - PHP 8.0+ following the WordPress Coding Standards, prefix `wpbs_` / `WPBS_`, text domain `wp-blocks-starter`.
 - JavaScript + TypeScript + React editor using `@wordpress/block-editor`, `@wordpress/components`, `@wordpress/i18n`, `@wordpress/element`.
 - Build tooling: `@wordpress/scripts` (webpack + Babel + the dependency-extraction plugin).
-- SCSS compiled to `editor.css` (editor only) and `style.css` (editor and frontend).
-- Node/npm for the build; Composer (optional) for PHP autoloading and PHPCS.
+- SCSS compiled to `index.css` (editor only, from `editor.scss`) and `style-index.css` (editor and frontend, from `style.scss`).
+- Node/npm for the build; Composer (optional) for PHPCS.
 - `@wordpress/env` for a local WordPress instance.
 
 ## Prerequisites
 
 - Node.js 20 LTS or newer and npm 10+.
-- PHP 8.0+ (only needed for PHPCS; WordPress itself runs inside wp-env).
+- PHP 8.0+ (only needed for PHPCS and `npm run test:php`; WordPress itself runs inside wp-env).
 - Docker Desktop (required by `@wordpress/env`).
-- Composer 2.x (optional; only for PHP autoloading and PHPCS).
+- Composer 2.x (optional; only for PHPCS).
 - A WordPress 6.6+ target (the version wp-env provisions by default).
 
 ## Install
 
 ```bash
 npm install
-composer install   # optional: PHP autoloading and PHPCS tooling
+composer install   # optional: PHPCS tooling
 ```
 
 ## Run and build

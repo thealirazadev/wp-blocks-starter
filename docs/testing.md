@@ -75,20 +75,21 @@ npm run format
 These are the scripts defined in `package.json`:
 
 - `start` -> `wp-scripts start`
-- `build` -> `wp-scripts build`
+- `build` -> `wp-scripts build && wp-scripts build-blocks-manifest`
 - `lint:js` -> `wp-scripts lint-js`
 - `lint:css` -> `wp-scripts lint-style`
 - `lint:php` -> `composer run lint` (PHPCS)
 - `format` -> `wp-scripts format`
 - `test:unit` -> `wp-scripts test-unit-js`
+- `test:php` -> `php tests/php/run.php` (framework-free PHP tests for block registration and translations)
 - `env:start` -> `wp-env start`
 - `env:stop` -> `wp-env stop`
 - `plugin-zip` -> `wp-scripts plugin-zip`
 
 ## Continuous integration
 
-`.github/workflows/ci.yml` runs on every push and pull request to `main`: one job on Ubuntu with Node 24 that runs `npm ci`, `npm run lint:js`, `npm run lint:css`, `npm run test:unit`, and `npm run build`. CI does not run `npm run lint:php` (it needs Composer) or `npx tsc --noEmit`; run those locally.
+`.github/workflows/ci.yml` runs on every push and pull request to `main`: one job on Ubuntu with Node 24 that runs `npm ci`, `npm run lint:js`, `npm run lint:css`, `npm run test:unit`, and `npm run build`. CI does not run `npm run lint:php` (it needs Composer), `npm run test:php` or `npx tsc --noEmit`; run those locally.
 
 ## Definition of "tests pass"
 
-Before marking any feature done: `npm run build` exits 0, and `npm run lint:js`, `npm run lint:css`, `npm run lint:php`, and `npm run test:unit` exit 0, with no new browser console errors or PHP notices during a manual smoke test of the changed behavior.
+Before marking any feature done: `npm run build` exits 0, and `npm run lint:js`, `npm run lint:css`, `npm run lint:php`, `npm run test:unit` and `npm run test:php` exit 0, with no new browser console errors or PHP notices during a manual smoke test of the changed behavior.
