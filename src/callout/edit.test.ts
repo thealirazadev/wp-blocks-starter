@@ -179,3 +179,17 @@ describe( 'CalloutEdit keyboard flow', () => {
 		).toBeUndefined();
 	} );
 } );
+
+describe( 'CalloutEdit icon', () => {
+	it( 'shows the icon as the same class-styled element the block saves', () => {
+		const { container } = renderEdit();
+		const icon = container.querySelector( '.wpbs-callout__icon' );
+
+		expect( container.querySelector( 'svg' ) ).toBeNull();
+		expect( icon?.tagName ).toBe( 'SPAN' );
+		expect( icon?.getAttribute( 'aria-hidden' ) ).toBe( 'true' );
+		expect(
+			container.querySelector( '.wpbs-callout--icon-tip' )
+		).not.toBeNull();
+	} );
+} );

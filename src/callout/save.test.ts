@@ -1,6 +1,7 @@
 import {
 	createBlock,
 	getBlockDefaultClassName,
+	getSaveContent,
 	parse,
 	registerBlockType,
 	serialize,
@@ -98,7 +99,7 @@ const V1_BODY_ONLY_MARKUP =
 
 /**
  * Markup as plugin 1.0.0 saved it for a callout with both fields filled. The
- * current save must produce exactly this, so existing content is untouched.
+ * second saved version produced exactly the same markup for filled fields.
  */
 const V1_FILLED_MARKUP =
 	'<!-- wp:wp-blocks-starter/callout -->\n' +
@@ -110,6 +111,69 @@ const V1_FILLED_MARKUP =
 	'<p class="wpbs-callout__body">Body text.</p>' +
 	'</div></div>\n' +
 	'<!-- /wp:wp-blocks-starter/callout -->';
+
+/**
+ * Markup as the second saved version (empty fields left out, icon still an
+ * inline SVG) saved a callout with only a heading and the warning icon.
+ */
+const V2_HEADING_ONLY_MARKUP =
+	'<!-- wp:wp-blocks-starter/callout {"icon":"warning"} -->\n' +
+	'<div class="wp-block-wp-blocks-starter-callout wpbs-callout wpbs-callout--icon-warning">' +
+	'<svg class="wpbs-callout__icon" viewBox="0 0 24 24" width="24" height="24" fill="currentColor" focusable="false" aria-hidden="true">' +
+	'<path d="M12 2 1 21h22Zm1 15h-2v-2h2Zm0-4h-2V9h2Z"></path></svg>' +
+	'<div class="wpbs-callout__content">' +
+	'<h2 class="wpbs-callout__heading">Heads up</h2>' +
+	'</div></div>\n' +
+	'<!-- /wp:wp-blocks-starter/callout -->';
+
+/**
+ * Markup as the second saved version saved a callout with both fields empty,
+ * the success icon and an accent color.
+ */
+const V2_EMPTY_MARKUP =
+	'<!-- wp:wp-blocks-starter/callout {"icon":"success","accentColor":"vivid-green"} -->\n' +
+	'<div class="wp-block-wp-blocks-starter-callout wpbs-callout wpbs-callout--icon-success" style="--wpbs-callout-accent:var(--wp--preset--color--vivid-green)">' +
+	'<svg class="wpbs-callout__icon" viewBox="0 0 24 24" width="24" height="24" fill="currentColor" focusable="false" aria-hidden="true">' +
+	'<path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm-1.5 14.5-4-4 1.4-1.4 2.6 2.6 5.6-5.6 1.4 1.4Z"></path></svg>' +
+	'<div class="wpbs-callout__content"></div></div>\n' +
+	'<!-- /wp:wp-blocks-starter/callout -->';
+
+/**
+ * What WordPress stores when a user without the unfiltered_html capability
+ * saves the markup: kses allows no `<svg>` or `<path>` in post content, so
+ * both tags are removed and everything around them is kept.
+ *
+ * @param markup Serialized block markup with an inline SVG icon.
+ */
+function stripSvg( markup: string ): string {
+	const stripped = markup.replace( /<svg\b[\s\S]*?<\/svg>/g, '' );
+
+	if ( stripped === markup ) {
+		throw new Error( 'The markup holds no SVG to strip' );
+	}
+
+	return stripped;
+}
+
+/**
+ * The HTML between a block's opening and closing comment delimiters.
+ *
+ * @param markup Serialized markup of a single block.
+ */
+function innerHTML( markup: string ): string {
+	return markup
+		.replace( /^<!-- wp:[^>]*-->\n/, '' )
+		.replace( /\n<!-- \/wp:[^>]*-->$/, '' );
+}
+
+/**
+ * Tags the saved markup may use. All of them are in the `post` kses allow
+ * list, so the block survives a save by an author or contributor intact.
+ */
+const KSES_SAFE_TAGS = [ 'div', 'span', 'h2', 'h3', 'h4', 'p', 'strong', 'a' ];
+
+const ICON_CLASS_MARKUP =
+	'<span class="wpbs-callout__icon" aria-hidden="true"></span>';
 
 function serializeCallout( attributes: Record< string, unknown > ): string {
 	return serialize( createBlock( BLOCK_NAME, attributes ) );
@@ -160,8 +224,39 @@ describe( 'Callout save', () => {
 	it( 'keeps the icon and content wrapper when both fields are empty', () => {
 		const html = serializeCallout( {} );
 
-		expect( html ).toContain( 'class="wpbs-callout__icon"' );
+		expect( html ).toContain( ICON_CLASS_MARKUP );
 		expect( html ).toContain( '<div class="wpbs-callout__content"></div>' );
+	} );
+
+	it.each( [ 'info', 'success', 'warning', 'tip' ] )(
+		'saves the %s icon as an empty element styled by class, not an SVG',
+		( icon ) => {
+			const html = serializeCallout( {
+				heading: 'Heading',
+				body: 'Body.',
+				icon,
+			} );
+
+			expect( html ).not.toMatch( /<svg|<path/i );
+			expect( html ).toContain( `wpbs-callout--icon-${ icon }` );
+			expect( html ).toContain( ICON_CLASS_MARKUP );
+		}
+	);
+
+	it( 'uses only tags that kses keeps for users without unfiltered_html', () => {
+		const html = serializeCallout( {
+			heading: '<strong>Note</strong>',
+			body: 'See <a href="https://example.com">this</a>.',
+			icon: 'tip',
+			headingLevel: 3,
+			accentColor: 'contrast',
+		} );
+		const tags = [ ...html.matchAll( /<([a-z][a-z0-9]*)\b/gi ) ].map(
+			( match ) => match[ 1 ].toLowerCase()
+		);
+
+		expect( tags.length ).toBeGreaterThan( 0 );
+		tags.forEach( ( tag ) => expect( KSES_SAFE_TAGS ).toContain( tag ) );
 	} );
 
 	it( 'round-trips filled content as a valid block', () => {
@@ -251,10 +346,96 @@ describe( 'Callout deprecations', () => {
 		expect( parse( upgraded )[ 0 ].isValid ).toBe( true );
 	} );
 
-	it( 'leaves filled 1.0.0 markup byte-for-byte unchanged', () => {
+	it( 'upgrades filled 1.0.0 markup to the icon without an SVG', () => {
 		const [ block ] = parse( V1_FILLED_MARKUP );
 
+		expect( console ).toHaveInformed();
 		expect( block.isValid ).toBe( true );
-		expect( serialize( block ) ).toBe( V1_FILLED_MARKUP );
+		expect( block.attributes ).toMatchObject( {
+			heading: 'Both set',
+			body: 'Body text.',
+			icon: 'info',
+		} );
+
+		const upgraded = serialize( block );
+		expect( upgraded ).not.toContain( '<svg' );
+		expect( upgraded ).toContain( ICON_CLASS_MARKUP );
+		expect( upgraded ).toContain(
+			'<h2 class="wpbs-callout__heading">Both set</h2>'
+		);
+		expect( parse( upgraded )[ 0 ].isValid ).toBe( true );
 	} );
+
+	it.each( [
+		[ 'a heading only', V2_HEADING_ONLY_MARKUP ],
+		[ 'empty fields', V2_EMPTY_MARKUP ],
+		[ 'both fields filled', V1_FILLED_MARKUP ],
+	] )(
+		'reproduces the SVG markup the previous save stored for %s',
+		( _label, markup ) => {
+			const [ block ] = parse( markup );
+			const [ previous ] = deprecated;
+
+			expect( console ).toHaveInformed();
+			expect(
+				getSaveContent(
+					{ ...previous, name: BLOCK_NAME },
+					block.attributes
+				)
+			).toBe( innerHTML( markup ) );
+		}
+	);
+
+	it( 'still reproduces the 1.0.0 markup with empty fields', () => {
+		const [ block ] = parse( V1_EMPTY_MARKUP );
+		const v1 = deprecated[ deprecated.length - 1 ];
+
+		expect( console ).toHaveInformed();
+		expect(
+			getSaveContent( { ...v1, name: BLOCK_NAME }, block.attributes )
+		).toBe( innerHTML( V1_EMPTY_MARKUP ) );
+	} );
+
+	it.each( [
+		[ 'a heading only', V2_HEADING_ONLY_MARKUP ],
+		[ 'empty fields and an accent', V2_EMPTY_MARKUP ],
+	] )(
+		'upgrades SVG markup with %s and keeps every attribute',
+		( _label, markup ) => {
+			const [ block ] = parse( markup );
+
+			expect( console ).toHaveInformed();
+			expect( block.isValid ).toBe( true );
+
+			const upgraded = serialize( block );
+			expect( upgraded ).not.toContain( '<svg' );
+			expect( upgraded ).toContain( ICON_CLASS_MARKUP );
+			expect( parse( upgraded )[ 0 ] ).toMatchObject( {
+				isValid: true,
+				attributes: block.attributes,
+			} );
+		}
+	);
+
+	it.each( [
+		[ '1.0.0 markup with empty fields', V1_EMPTY_MARKUP ],
+		[ '1.0.0 markup with only a body', V1_BODY_ONLY_MARKUP ],
+		[ 'filled markup', V1_FILLED_MARKUP ],
+		[ 'markup with a heading only', V2_HEADING_ONLY_MARKUP ],
+		[ 'markup with empty fields and an accent', V2_EMPTY_MARKUP ],
+	] )(
+		'accepts %s whose SVG kses already removed and restores the icon',
+		( _label, markup ) => {
+			const [ original ] = parse( markup );
+			const [ block ] = parse( stripSvg( markup ) );
+
+			expect( console ).toHaveInformed();
+			expect( block.isValid ).toBe( true );
+			expect( block.attributes ).toEqual( original.attributes );
+
+			const upgraded = serialize( block );
+			expect( upgraded ).toContain( ICON_CLASS_MARKUP );
+			expect( parse( upgraded )[ 0 ].isValid ).toBe( true );
+		}
+	);
 } );

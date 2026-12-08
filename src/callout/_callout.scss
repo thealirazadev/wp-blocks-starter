@@ -19,9 +19,43 @@
 	border-left: 3px solid var( --wpbs-callout-accent-resolved );
 }
 
+// Icon glyphs, keyed by the `icon` attribute value. Each is a single path in
+// a 24x24 box, drawn as a CSS mask over the accent color. The saved markup
+// holds only an empty <span class="wpbs-callout__icon">, because WordPress
+// strips inline <svg> from posts saved by users without unfiltered_html.
+$wpbs-callout-icons: (
+	info: 'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm1 15h-2v-6h2Zm0-8h-2V7h2Z',
+	success: 'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm-1.5 14.5-4-4 1.4-1.4 2.6 2.6 5.6-5.6 1.4 1.4Z',
+	warning: 'M12 2 1 21h22Zm1 15h-2v-2h2Zm0-4h-2V9h2Z',
+	tip: 'M9 21h6v-1H9Zm3-19a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2Z',
+);
+
 .wpbs-callout__icon {
+	display: block;
 	flex-shrink: 0;
+	width: 24px;
+	height: 24px;
 	color: var( --wpbs-callout-accent-resolved );
+	background-color: currentcolor;
+	mask-repeat: no-repeat;
+	mask-position: center;
+	mask-size: contain;
+}
+
+@each $name, $path in $wpbs-callout-icons {
+	.wpbs-callout--icon-#{$name} .wpbs-callout__icon {
+		mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='#{$path}'/%3E%3C/svg%3E");
+	}
+}
+
+// Forced colors mode replaces background colors, which would hide a masked
+// glyph; paint it in the system text color instead, as an SVG would be.
+@media ( forced-colors: active ) {
+
+	.wpbs-callout__icon {
+		forced-color-adjust: none;
+		background-color: CanvasText;
+	}
 }
 
 .wpbs-callout__content {

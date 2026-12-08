@@ -93,6 +93,11 @@ declare module '@wordpress/blocks' {
 		attributes?: Record< string, unknown >
 	): BlockInstance;
 	export function parse( content: string ): BlockInstance[];
+	export function getSaveContent(
+		blockTypeOrName: string | Record< string, unknown >,
+		attributes: Record< string, unknown >,
+		innerBlocks?: BlockInstance[]
+	): string;
 	export function serialize(
 		blocks: BlockInstance | BlockInstance[]
 	): string;

@@ -36,10 +36,7 @@ export default function CalloutSave( { attributes }: CalloutSaveProps ) {
 				  > )
 				: undefined,
 		} ),
-		createElement( CalloutIcon, {
-			name: icon,
-			className: 'wpbs-callout__icon',
-		} ),
+		createElement( CalloutIcon, { className: 'wpbs-callout__icon' } ),
 		createElement(
 			'div',
 			{ className: 'wpbs-callout__content' },
