@@ -26,7 +26,9 @@ WP Blocks Starter is a WordPress plugin boilerplate for building modern Gutenber
 
 ## Prerequisites
 
-- Node.js 20 LTS or newer and npm 10+.
+- Node.js 20.17+ with npm 11 or newer (CI uses Node 24, which bundles npm 11). The lockfile is
+  written by npm 11; npm 10 (bundled with Node 20 and 22) refuses it in `npm ci`, so run
+  `npm install -g npm@11` first on those versions.
 - PHP 8.0+ (only needed for PHPCS and `npm run test:php`; WordPress itself runs inside wp-env).
 - Docker Desktop (required by `@wordpress/env`).
 - Composer 2.x (optional; only for PHPCS).

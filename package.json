@@ -5,8 +5,8 @@
 	"private": true,
 	"license": "MIT",
 	"engines": {
-		"node": ">=20",
-		"npm": ">=10"
+		"node": ">=20.17",
+		"npm": ">=11"
 	},
 	"scripts": {
 		"start": "wp-scripts start",
