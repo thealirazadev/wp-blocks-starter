@@ -51,6 +51,11 @@ export default function CalloutInspector( {
 				PanelRow,
 				null,
 				createElement( SelectControl, {
+					// Opt in to the control styles WordPress makes the default:
+					// without these the editor logs deprecation warnings, and
+					// the old margin and 36px height go away in later releases.
+					__nextHasNoMarginBottom: true,
+					__next40pxDefaultSize: true,
 					label: __( 'Icon', 'wp-blocks-starter' ),
 					value: icon,
 					options: ICON_OPTIONS,
