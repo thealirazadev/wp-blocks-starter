@@ -88,7 +88,7 @@ These are the scripts defined in `package.json`:
 
 ## Continuous integration
 
-`.github/workflows/ci.yml` runs on every push and pull request to `main`: one job on Ubuntu with Node 24 that runs `npm ci`, `npm run lint:js`, `npm run lint:css`, `npm run test:unit`, and `npm run build`. CI does not run `npm run lint:php` (it needs Composer), `npm run test:php` or `npx tsc --noEmit`; run those locally.
+`.github/workflows/ci.yml` runs on every push and pull request to `main`. The `check` job (Ubuntu, Node 24) runs `npm ci`, `npm run lint:js`, `npm run lint:css`, `npx tsc --noEmit`, `npm run test:unit` and `npm run build`, then `npm run test:php` on PHP 8.2 against that build. The `php` job runs `composer install`, `php -l` over every PHP file, and `composer run lint` (PHPCS).
 
 ## Definition of "tests pass"
 
